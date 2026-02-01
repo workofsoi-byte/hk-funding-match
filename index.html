@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="香港一站式資助計劃智能匹配平台。整合政府、NGO及私人企業資助，助您快速尋找合資格的支援方案。By Tailor-made.">
+    <meta name="keywords" content="香港資助, 政府津貼, NGO資助, 社會福利, 智能匹配, 申請指引, Tailor-made">
+    <meta name="author" content="Tailor-made">
+    <title>HK資助通 | 全港資助計劃智能匹配平台</title>
+    
+    <!-- Favicon (網頁圖標) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🇭🇰</text></svg>">
+
+    <!-- 引入 Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入 Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <!-- 自定義 CSS 樣式 -->
+    <style>
+        :root {
+            --primary-color: #0d6efd; /* 專業藍 */
+            --ngo-color: #fd7e14; /* NGO 橙 */
+            --bg-light: #f8f9fa;
+        }
+        body {
+            font-family: "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .navbar-brand {
+            font-weight: 800;
+            color: var(--primary-color) !important;
+            letter-spacing: -0.5px;
+        }
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color), #0a58ca);
+            color: white;
+            padding: 40px 0 50px;
+            margin-bottom: 30px;
+            border-radius: 0 0 25px 25px;
+        }
+        .filter-card {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+            position: sticky;
+            top: 80px; /* 配合 fixed navbar */
+            z-index: 100;
+        }
+        .filter-card .card-header {
+            background: white;
+            border-bottom: 2px solid #f0f0f0;
+            padding-top: 20px;
+        }
+        .result-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+            transition: all 0.2s ease-in-out;
+            background: white;
+        }
+        .result-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        }
+        .match-score {
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+        .score-high { color: #198754; } /* Bootstrap success */
+        .score-medium { color: #ffc107; } /* Bootstrap warning */
+        .score-low { color: #dc3545; } /* Bootstrap danger */
+
+        .provider-badge {
+            font-size: 0.75rem;
+            background-color: #eef2f7;
+            color: #495057;
+            padding: 5px 10px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        .ngo-tag {
+            color: var(--ngo-color);
+            font-weight: bold;
+        }
+        .modal-header { background-color: var(--bg-light); }
+        .doc-list li { margin-bottom: 8px; }
+        footer { margin-top: auto; }
+    </style>
+</head>
+<body>
+
+    <!-- 導航欄 -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-grid-3x3-gap-fill me-2"></i>HK資助通
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link active" href="#">首頁</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#aboutModal">關於平台</a></li>
+                </ul>
+                <span class="text-muted small">公眾測試版 Beta v1.0</span>
+            </div>
+        </div>
+    </nav>
+
+    <div style="height: 60px;"></div>
+
+    <!-- 頁頭 Hero Section -->
+    <div class="hero-section text-center">
+        <div class="container">
+            <h1 class="fw-bold h2"><i class="bi bi-search-heart me-2"></i>全港資助計劃智能匹配</h1>
+            <p class="lead fs-6 opacity-90 mb-0 max-w-600 mx-auto">整合政府、NGO及私人企業資源，只需幾步，為您找出最有機會符合資格的支援方案。</p>
+        </div>
+    </div>
+
+    <div class="container mb-5">
+        <div class="row g-4">
+            <!-- 左側：篩選問卷 -->
+            <div class="col-lg-4 mb-4 mb-lg-0">
+                <div class="card filter-card">
+                    <div class="card-header">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-person-lines-fill me-2"></i>第一步：輸入基本資料</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <form id="matchingForm">
+                            <div class="mb-3">
+                                <label for="ageInput" class="form-label fw-bold small text-muted">年齡 (Age)</label>
+                                <input type="number" class="form-control" id="ageInput" placeholder="例如: 45" required min="0" max="120">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="statusSelect" class="form-label fw-bold small text-muted">主要職業/身份狀態 (Status)</label>
+                                <select class="form-select" id="statusSelect" required>
+                                    <option value="">請選擇...</option>
+                                    <option value="employed">在職人士 (全職/兼職/自僱)</option>
+                                    <option value="unemployed">失業 / 待業</option>
+                                    <option value="student">全日制學生 (大專或以下)</option>
+                                    <option value="retiree">退休人士</option>
+                                    <option value="homemaker">料理家務者 (家庭主婦/夫)</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="incomeSelect" class="form-label fw-bold small text-muted">個人每月收入範圍 (Monthly Income)</label>
+                                <select class="form-select" id="incomeSelect" required>
+                                    <option value="0">無收入 ($0)</option>
+                                    <option value="10000">$10,000 或以下</option>
+                                    <option value="15000">$10,001 - $15,000</option>
+                                    <option value="20000">$15,001 - $20,000</option>
+                                    <option value="25000">$20,001 - $25,000</option>
+                                    <option value="35000">$25,001 - $35,000</option>
+                                    <option value="35001">$35,000 以上</option>
+                                </select>
+                                <div class="form-text small"><i class="bi bi-info-circle me-1"></i>如申請家庭類資助，審批時通常會計算家庭總收入。</div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold small text-muted">特殊狀況 (有助匹配特定資源，可多選)</label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <div class="form-check bg-light rounded p-2 ps-4 border icon-check">
+                                        <input class="form-check-input tag-checkbox" type="checkbox" value="elderly" id="checkElderly">
+                                        <label class="form-check-label small" for="checkElderly">65歲或以上</label>
+                                    </div>
+                                    <div class="form-check bg-light rounded p-2 ps-4 border">
+                                        <input class="form-check-input tag-checkbox" type="checkbox" value="disability" id="checkDisability">
+                                        <label class="form-check-label small" for="checkDisability">殘疾/長期病患</label>
+                                    </div>
+                                    <div class="form-check bg-light rounded p-2 ps-4 border">
+                                        <input class="form-check-input tag-checkbox" type="checkbox" value="single_parent" id="checkSingleParent">
+                                        <label class="form-check-label small" for="checkSingleParent">單親家庭</label>
+                                    </div>
+                                     <div class="form-check bg-light rounded p-2 ps-4 border">
+                                        <input class="form-check-input tag-checkbox" type="checkbox" value="ethnic_minority" id="checkEM">
+                                        <label class="form-check-label small" for="checkEM">少數族裔</label>
+                                    </div>
+                                    <div class="form-check bg-light rounded p-2 ps-4 border">
+                                        <input class="form-check-input tag-checkbox" type="checkbox" value="low_income_family" id="checkLowIncome">
+                                        <label class="form-check-label small" for="checkLowIncome">基層/低收入家庭</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary py-2 fw-bold shadow-sm">
+                                    <i class="bi bi-rocket-takeoff me-2"></i>開始智能匹配
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右側：匹配結果顯示區 -->
+            <div class="col-lg-8">
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-list-stars me-2"></i>第二步：查看匹配結果</h5>
+                    <span class="badge bg-light text-dark border" id="resultCountLabel">等待輸入...</span>
+                </div>
+
+                <div id="resultsContainer">
+                    <div class="text-center p-5 rounded bg-white shadow-sm border-dashed">
+                        <i class="bi bi-clipboard-data display-4 text-secondary opacity-50 mb-3"></i>
+                        <p class="h5 fw-bold">準備好了嗎？</p>
+                        <p class="text-muted">請在左側準確填寫您的狀況，<br>我們的引擎會即時分析資料庫為您排序。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 頁腳 -->
+    <footer class="bg-dark text-light py-4 text-center">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <h6 class="fw-bold mb-2">HK資助通 (HK SmartMatch)</h6>
+                    <hr class="opacity-25 mx-auto my-3" style="max-width: 200px;">
+                    <!-- 公司署名區域 -->
+                    <p class="mb-3 small text-white-50">
+                        Designed & Developed by 
+                        <strong class="text-white">Tailor-made</strong>
+                    </p>
+                    <p class="small text-warning mb-0 opacity-75" style="font-size: 0.8rem;">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                        免責聲明：本平台提供的匹配結果僅供參考。所有資助計劃的最終申請資格、審批結果及最新資訊，概以相關政府部門或機構的官方公佈為準。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 詳情模態視窗 (Modal) -->
+    <div class="modal fade" id="detailsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="modalTitle"><!-- JS填充 --></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3" id="modalBadges"></div>
+                    <h6 class="fw-bold text-primary"><i class="bi bi-file-text me-2"></i>計劃詳情</h6>
+                    <p id="modalDescription" class="mb-4" style="white-space: pre-line;"><!-- JS填充 --></p>
+                    <div class="row mb-4 g-3">
+                        <div class="col-md-6">
+                             <div class="bg-light p-3 rounded h-100 border border-warning bg-opacity-10">
+                                <h6 class="fw-bold mb-3 text-dark"><i class="bi bi-clipboard-check me-2"></i>關鍵申請條件 (重點)</h6>
+                                <p id="modalKeyConditions" class="small mb-0"><!-- JS填充 --></p>
+                             </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="bg-light p-3 rounded h-100 border">
+                                 <h6 class="fw-bold mb-3 text-dark"><i class="bi bi-folder2-open me-2"></i>所需文件參考</h6>
+                                 <ul id="modalDocuments" class="small ps-3 mb-0 doc-list"><!-- JS填充 --></ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-info d-flex align-items-center small mb-0" role="alert">
+                        <i class="bi bi-calendar-event-fill flex-shrink-0 me-2"></i>
+                        <div><strong>申請提示：</strong> 截止日期/申請期為：<span id="modalDeadline" class="fw-bold"></span>。</div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <div class="me-auto text-muted small"><i class="bi bi-telephone-fill me-1"></i> 查詢: <span id="modalContact" class="fw-bold"></span></div>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">關閉</button>
+                    <a href="#" id="modalApplyBtn" target="_blank" class="btn btn-primary fw-bold"><i class="bi bi-box-arrow-up-right me-1"></i> 前往官方網站</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 關於我們 Modal -->
+    <div class="modal fade" id="aboutModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">關於 HK資助通</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>這是一個為香港市民建立的資訊整合平台，旨在打破資訊壁壘，協助有需要的人士更容易找到合適的資助計劃。</p>
+                    <p class="fw-bold">本平台由 Tailor-made 設計及開發。</p>
+                    <hr>
+                    <p class="small text-muted"><strong>數據來源說明：</strong> 本平台的數據由團隊手動搜集及更新。申請前請務必點擊「前往官方網站」核實最新資訊。</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">關閉</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 引入 Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // ==================================================================================
+        //  ⭐ 核心數據區 (DATABASE AREA) ⭐
+        //  請在此處手動添加/更新資助計劃數據
+        // ==================================================================================
+        const schemesDatabase = [
+            {
+                id: "gov_oala",
+                title: "長者生活津貼 (OALA)",
+                provider: "社會福利署",
+                type: "GOV",
+                category: "社會福利 / 長者",
+                shortDesc: "為65歲或以上有經濟需要的長者提供每月生活津貼。",
+                detailsFull: "旨在為65歲或以上、有經濟需要（需通過資產及入息審查）的香港居民，提供每月的生活津貼。\n現時已統一為單一筆較高額的津貼（具體金額每年調整，請以社署公佈為準）。",
+                deadline: "全年接受申請",
+                tags: ["elderly", "low_income_family"],
+                criteria: { 
+                    minAge: 65, 
+                    maxIncome: 15000, // 模擬的個人入息審查線
+                    requiredStatus: ["retiree", "unemployed", "homemaker"] 
+                },
+                keyConditionText: "1. 年滿65歲香港居民且已連續居港最少一年；\n2. 通過詳細的資產及入息審查 (例如單人資產上限約38萬，請參考社署最新公佈)。",
+                requiredDocuments: ["香港身份證", "銀行存摺/月結單 (過去一年紀錄)", "所有資產證明", "住址證明"],
+                contact: "3595 0130",
+                url: "https://www.swd.gov.hk/tc/index/site_pubsvc/page_socsecu/sub_ssallowance/id_oala/"
+            },
+            {
+                id: "gov_wfbs",
+                title: "在職家庭津貼計劃 (職津)",
+                provider: "職津處",
+                type: "GOV",
+                category: "就業 / 家庭支援",
+                shortDesc: "支援工時較長但收入較低的在職家庭。津貼額按家庭入息及工時而定。",
+                detailsFull: "支援工時較長但收入較低的在職家庭，鼓勵自力更生。計劃設有不同的工時要求和入息/資產限額。育有兒童的家庭可獲額外津貼。",
+                deadline: "每月均可申請 (追溯期6個月)",
+                tags: ["low_income_family", "single_parent"],
+                criteria: { 
+                    minAge: 18, 
+                    maxIncome: 35000, // 簡化模擬上限
+                    requiredStatus: ["employed"] 
+                },
+                keyConditionText: "1. 以家庭為單位申請；\n2. 申請人必須在職並符合每月工時要求；\n3. 符合家庭入息及資產限額。",
+                requiredDocuments: ["家庭成員身份證明", "工時證明 (僱主信/打卡紀錄)", "入息證明 (糧單)", "資產證明", "銀行賬戶證明"],
+                contact: "2558 3000",
+                url: "https://www.wfsfaa.gov.hk/wfbs/tc/index.htm"
+            },
+             {
+                id: "ngo_jc_food",
+                title: "[NGO] 賽馬會「逆境同行」食物援助計劃",
+                provider: "香港賽馬會慈善信託基金",
+                type: "NGO",
+                category: "緊急援助 / 食物",
+                shortDesc: "為受疫情或突發經濟困難影響的人士提供過渡性食物援助。",
+                detailsFull: "聯同多間非政府機構，透過靈活方式（如食物包、熱食餐券等），為未能受惠於政府恆常食物援助計劃，但面對短期困難的人士提供支援。",
+                deadline: "視乎營運情況 (請查詢官網)",
+                tags: ["unemployed", "low_income_family"],
+                criteria: { 
+                    maxIncome: 20000, 
+                    requiredStatus: ["unemployed", "employed", "homemaker"] 
+                }, 
+                keyConditionText: "面對短期食物開支困難；通常非綜援受助人優先；可能需要簡單審查。",
+                requiredDocuments: ["身份證明文件", "近期收入證明 (或失業證明)", "住址證明"],
+                contact: "請參閱網站內名單",
+                url: "https://jcfoodprog.hk/"
+            },
+            {
+                id: "other_mtr_student",
+                title: "港鐵學生乘車優惠計劃",
+                provider: "港鐵公司 (MTR)",
+                type: "PRIVATE",
+                category: "交通優惠",
+                shortDesc: "合資格的全日制學生可享用約半價車費優惠。",
+                detailsFull: "年齡介乎12至25歲、現正就讀於本港認可院校全日制日間課程的學生，可申請「學生身分」個人八達通，享有特惠車費。",
+                deadline: "每年開學期間",
+                tags: ["student"],
+                criteria: { 
+                    minAge: 12,
+                    maxAge: 25,
+                    requiredStatus: ["student"] 
+                },
+                keyConditionText: "年齡12-25歲；就讀認可院校的全日制日間課程；需持有「學生身分」個人八達通。",
+                requiredDocuments: ["學生證", "申請表 (需學校蓋印)", "近照"],
+                contact: "2881 8888",
+                url: "https://www.mtr.com.hk/ch/customer/tickets/student_travel_scheme.html"
+            }
+            // 在這裡手動添加更多計劃...
+        ];
+
+
+        // ============================================
+        // 匹配引擎核心邏輯
+        // ============================================
+        function calculateMatch(userProfile, scheme) {
+            let score = 0;
+            let hardKnockout = false;
+            const criteria = scheme.criteria;
+            
+            if (criteria.minAge && userProfile.age < criteria.minAge) hardKnockout = true;
+            if (criteria.maxAge && userProfile.age > criteria.maxAge) hardKnockout = true;
+
+            let userIncomeNum = parseInt(userProfile.incomeValue) || 0;
+            if(userProfile.incomeValue === "35001") userIncomeNum = 99999;
+            if (criteria.maxIncome && userIncomeNum > (criteria.maxIncome * 1.2)) {
+                 if (scheme.type === 'NGO') score -= 40; else hardKnockout = true;
+            }
+
+            if (criteria.requiredStatus && criteria.requiredStatus.length > 0) {
+                if (userProfile.status && !criteria.requiredStatus.includes(userProfile.status)) hardKnockout = true;
+            }
+
+            if (hardKnockout) return { score: 10, label: "不符合基本資格", scoreClass: "score-low" };
+
+            score = 60;
+            if (scheme.tags && scheme.tags.length > 0 && userProfile.tags.length > 0) {
+                const commonTags = scheme.tags.filter(tag => userProfile.tags.includes(tag));
+                score += (commonTags.length * 15);
+            }
+            if (userIncomeNum === 0) score += 20;
+            else if (userIncomeNum <= 10000) score += 15;
+            else if (userIncomeNum <= 15000) score += 10;
+            if (scheme.type !== 'GOV') score += 5;
+
+            score = Math.min(score, 99); 
+            let label = "可能符合條件";
+            let scoreClass = "score-medium";
+            if (score >= 85) { label = "極大機會符合"; scoreClass = "score-high"; }
+            else if (score <= 45) { label = "機會較低 (請核對條件)"; scoreClass = "score-low"; }
+            return { score, label, scoreClass };
+        }
+
+        // ============================================
+        // 前端交互邏輯
+        // ============================================
+        const detailsModal = new bootstrap.Modal(document.getElementById('detailsModal'));
+
+        document.getElementById('matchingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const userProfile = {
+                age: parseInt(document.getElementById('ageInput').value) || 0,
+                status: document.getElementById('statusSelect').value,
+                incomeValue: document.getElementById('incomeSelect').value,
+                tags: []
+            };
+            document.querySelectorAll('.tag-checkbox:checked').forEach(cb => userProfile.tags.push(cb.value));
+
+            let results = schemesDatabase.map(scheme => ({ ...scheme, ...calculateMatch(userProfile, scheme) }));
+            results.sort((a, b) => b.score - a.score);
+            renderResults(results);
+            if (window.innerWidth < 992) document.getElementById('resultsContainer').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        function renderResults(results) {
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = '';
+            const matchCount = results.filter(r => r.score > 45).length;
+            document.getElementById('resultCountLabel').textContent = `找到 ${results.length} 個計劃 (${matchCount} 個較高機會)`;
+
+            if (results.length === 0) {
+                container.innerHTML = '<div class="alert alert-warning p-4 text-center">抱歉，暫時沒有找到匹配的計劃。<br>建議嘗試調整篩選條件。</div>';
+                return;
+            }
+
+            results.forEach(item => {
+                let typeBadge = item.type === 'NGO' ? `<span class="provider-badge border border-warning text-warning bg-warning bg-opacity-10"><i class="bi bi-building-heart me-1"></i>${item.provider}</span>` :
+                                (item.type === 'PRIVATE' ? `<span class="provider-badge border border-secondary text-secondary bg-secondary bg-opacity-10"><i class="bi bi-buildings me-1"></i>${item.provider}</span>` :
+                                `<span class="provider-badge bg-primary bg-opacity-10 text-primary"><i class="bi bi-bank me-1"></i>${item.provider}</span>`);
+                
+                const titleHtml = (item.type !== 'GOV') ? `<span class="ngo-tag">[${item.type}]</span> ${item.title}` : item.title;
+                let progressColor = item.score >= 85 ? 'bg-success' : (item.score <= 45 ? 'bg-danger' : 'bg-warning');
+
+                const cardHtml = `
+                    <div class="card result-card">
+                        <div class="card-body p-4">
+                            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start mb-3">
+                                <div class="mb-3 mb-sm-0 me-2">
+                                    <div class="mb-2">${typeBadge} <span class="badge bg-secondary opacity-50 ms-1">${item.category}</span></div>
+                                    <h5 class="card-title fw-bold mb-1">${titleHtml}</h5>
+                                </div>
+                                <div class="text-sm-end flex-shrink-0" style="min-width: 140px;">
+                                    <div class="match-score ${item.scoreClass}">${item.score}% <small class="text-muted fw-normal fs-6">匹配度</small></div>
+                                    <small class="text-muted fw-bold">${item.label}</small>
+                                </div>
+                            </div>
+                            <div class="progress mb-3" style="height: 6px;"><div class="progress-bar ${progressColor}" role="progressbar" style="width: ${item.score}%"></div></div>
+                            <p class="card-text text-muted mb-4">${item.shortDesc}</p>
+                            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                                <span class="small text-danger fw-bold bg-danger bg-opacity-10 px-2 py-1 rounded"><i class="bi bi-calendar-event me-2"></i>截止: ${item.deadline}</span>
+                                <button class="btn btn-outline-primary fw-bold view-details-btn stretched-link" data-scheme-id="${item.id}">查看詳情及指引 <i class="bi bi-arrow-right-short"></i></button>
+                            </div>
+                        </div>
+                    </div>`;
+                container.innerHTML += cardHtml;
+            });
+        }
+
+        document.getElementById('resultsContainer').addEventListener('click', function(e) {
+            const btn = e.target.closest('.view-details-btn');
+            if (btn) showSchemeDetails(btn.dataset.schemeId);
+        });
+
+        function showSchemeDetails(schemeId) {
+            const scheme = schemesDatabase.find(s => s.id === schemeId);
+            if (!scheme) return;
+            const titlePrefix = (scheme.type !== 'GOV') ? `[${scheme.type}] ` : '';
+            document.getElementById('modalTitle').textContent = titlePrefix + scheme.title;
+            
+            let typeClass = scheme.type === 'GOV' ? 'bg-primary' : (scheme.type === 'NGO' ? 'bg-warning text-dark' : 'bg-secondary');
+            let typeName = scheme.type === 'GOV' ? '政府資助' : (scheme.type === 'NGO' ? 'NGO資助' : '私人/企業資助');
+            document.getElementById('modalBadges').innerHTML = `<span class="badge ${typeClass} me-2">${typeName}</span><span class="badge bg-secondary me-2">${scheme.category}</span>`;
+
+            document.getElementById('modalDescription').textContent = scheme.detailsFull;
+            document.getElementById('modalKeyConditions').textContent = scheme.keyConditionText;
+            
+            const docListEl = document.getElementById('modalDocuments');
+            docListEl.innerHTML = '';
+            if(scheme.requiredDocuments && scheme.requiredDocuments.length > 0) {
+                 scheme.requiredDocuments.forEach(doc => docListEl.innerHTML += `<li><i class="bi bi-check2-square text-primary me-2"></i>${doc}</li>`);
+            } else { docListEl.innerHTML = '<li><i class="bi bi-info-circle me-2"></i>需視乎個別情況向機構查詢。</li>'; }
+           
+            document.getElementById('modalDeadline').textContent = scheme.deadline;
+            document.getElementById('modalContact').textContent = `${scheme.provider} (${scheme.contact})`;
+            document.getElementById('modalApplyBtn').href = scheme.url;
+            detailsModal.show();
+        }
+    </script>
+</body>
+</html>
